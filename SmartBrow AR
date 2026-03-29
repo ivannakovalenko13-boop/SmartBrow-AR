@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор фарби</title>
+
+<style>
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #f4f6f9;
+        margin: 0;
+        padding: 20px;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: auto;
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        margin-bottom: 20px;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        margin-bottom: 15px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        font-size: 16px;
+    }
+
+    button {
+        width: 100%;
+        padding: 14px;
+        background: #111;
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        opacity: 0.9;
+    }
+
+    .result {
+        background: #fdfdfd;
+        border: 2px solid #eee;
+    }
+
+    .recipe {
+        font-size: 24px;
+        font-weight: bold;
+        line-height: 1.6;
+    }
+
+    .small {
+        margin-top: 10px;
+        color: #555;
+    }
+
+    @media (max-width: 600px) {
+        .recipe {
+            font-size: 20px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🧮 Калькулятор фарби</h1>
+
+    <div class="card">
+        <label>Бренд</label>
+        <select id="brand">
+            <option>Zola</option>
+            <option>LeviSsime</option>
+            <option>Thuya</option>
+        </select>
+
+        <label>Базова вага суміші (г)</label>
+        <input type="number" id="baseMix" placeholder="Напр. 4">
+
+        <label>Тип шкіри (%)</label>
+        <input type="number" id="skinPercent" placeholder="Напр. 100">
+
+        <label>Техніка (%)</label>
+        <input type="number" id="techPercent" placeholder="Напр. 100">
+
+        <label>Колір волосся</label>
+        <select id="hairType">
+            <option>Блонд</option>
+            <option>Русяве</option>
+            <option>Шатен/Брюнет</option>
+        </select>
+
+        <label>Назва кольору А</label>
+        <input type="text" id="colorAName" placeholder="Напр. Brown">
+
+        <label>% кольору А</label>
+        <input type="number" id="colorAPercent" placeholder="Напр. 70">
+
+        <label>Назва кольору Б</label>
+        <input type="text" id="colorBName" placeholder="Напр. Graphite">
+
+        <label>% кольору Б</label>
+        <input type="number" id="colorBPercent" placeholder="Напр. 30">
+
+        <label>% оксиду</label>
+        <input type="number" id="oxidePercent" placeholder="Напр. 3">
+
+        <button onclick="calculate()">Розрахувати</button>
+    </div>
+
+    <div class="card result" id="result" style="display:none;"></div>
+</div>
+
+<script>
+function round(num) {
+    return Math.round(num * 100) / 100;
+}
+
+function calculate() {
+    let brand = document.getElementById("brand").value;
+    let baseMix = parseFloat(document.getElementById("baseMix").value);
+    let skin = parseFloat(document.getElementById("skinPercent").value) / 100;
+    let tech = parseFloat(document.getElementById("techPercent").value) / 100;
+    let hair = document.getElementById("hairType").value;
+
+    let colorAName = document.getElementById("colorAName").value || "Колір A";
+    let colorAPercent = parseFloat(document.getElementById("colorAPercent").value) / 100;
+
+    let colorBName = document.getElementById("colorBName").value || null;
+    let colorBPercent = parseFloat(document.getElementById("colorBPercent").value || 0) / 100;
+
+    let oxidePercent = document.getElementById("oxidePercent").value;
+
+    // 1
+    let basePaint = baseMix / 2;
+
+    // 2
+    let finalPaint = basePaint * skin * tech;
+
+    // 3
+    let colorA = finalPaint * colorAPercent;
+    let colorB = finalPaint * colorBPercent;
+
+    // 4
+    let oxide = finalPaint;
+
+    let total = finalPaint + oxide;
+
+    // тексти
+    let time = {
+        "Блонд": "5-7 хвилин",
+        "Русяве": "7-10 хвилин",
+        "Шатен/Брюнет": "10-12 хвилин"
+    }[hair];
+
+    let tip = {
+        "Блонд": "Для блондинок обирайте відтінок на 1-2 тони темніший. Світло-коричневий + крапля оливкового.",
+        "Русяве": "Коричневий + графіт для холодного підтону.",
+        "Шатен/Брюнет": "Ідеальний час для насиченого хвостика і легкої тіні."
+    }[hair];
+
+    if (brand === "Zola") {
+        tip += " *Можна спробувати 1:2 для м'якості.";
+    }
+
+    let skinText = {
+        "100": "Стандартна стійкість 1-2 тижні."
+    };
+
+    let skinTypeText = "";
+    if (skin < 1) skinTypeText = "Увага: може швидше змиватись.";
+    else if (skin > 1) skinTypeText = "Максимальна стійкість.";
+    else skinTypeText = "Стандартна стійкість 1-2 тижні.";
+
+    document.getElementById("result").style.display = "block";
+    document.getElementById("result").innerHTML = `
+        <div class="recipe">
+            ${brand} ${colorAName}: ${round(colorA)} г<br>
+            ${colorBName ? brand + " " + colorBName + ": " + round(colorB) + " г<br>" : ""}
+            Окислювач ${oxidePercent}%: ${round(oxide)} г
+        </div>
+
+        <div class="small">Загальна маса: ${round(total)} г</div>
+        <div class="small">⏱️ Час: ${time}</div>
+        <div class="small">💡 Порада: ${tip}</div>
+        <div class="small">🕒 Стійкість: ${skinTypeText}</div>
+    `;
+}
+</script>
+
+</body>
+</html>
